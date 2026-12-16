@@ -9,7 +9,9 @@ public static class Db
 {
     public static MySqlConnection GetConnection()
     {
-        var cs = ConfigurationManager.ConnectionStrings["SveznalicaConn"].ConnectionString;
+        var cs = Environment.GetEnvironmentVariable("SVEZNALICA_CONNECTION_STRING");
+        if (string.IsNullOrWhiteSpace(cs))
+            cs = ConfigurationManager.ConnectionStrings["SveznalicaConn"].ConnectionString;
         return new MySqlConnection(cs);
     }
 }

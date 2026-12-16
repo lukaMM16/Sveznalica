@@ -26,12 +26,15 @@ public class AuthController : Controller
             return View(model);
         }
 
-        var hash = PasswordHelper.Sha256(model.Password);
-        if (hash != user.PasswordHash)
+        bool needsUpgrade;
+        if (!PasswordHelper.Verify(model.Password, user.PasswordHash, out needsUpgrade))
         {
             ModelState.AddModelError("", "Pogrešan username ili lozinka.");
             return View(model);
         }
+
+        if (needsUpgrade)
+            _repo.UpgradePasswordHash(user.Id, user.PasswordHash, PasswordHelper.Hash(model.Password));
 
         Session["UserId"] = user.Id;
         Session["Username"] = user.Username;
@@ -58,7 +61,7 @@ public class AuthController : Controller
             return View(model);
         }
 
-        var hash = PasswordHelper.Sha256(model.Password);
+        var hash = PasswordHelper.Hash(model.Password);
         _repo.Create(model.Username, hash);
 
         return RedirectToAction("Login");

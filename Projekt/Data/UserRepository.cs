@@ -101,6 +101,22 @@ public class UserRepository
         }
     }
 
+    public void UpgradePasswordHash(int id, string previousHash, string newHash)
+    {
+        using (var conn = Db.GetConnection())
+        {
+            conn.Open();
+            const string sql = "UPDATE users SET password_hash=@new WHERE id=@id AND password_hash=@previous;";
+            using (var cmd = new MySqlCommand(sql, conn))
+            {
+                cmd.Parameters.AddWithValue("@new", newHash);
+                cmd.Parameters.AddWithValue("@id", id);
+                cmd.Parameters.AddWithValue("@previous", previousHash);
+                cmd.ExecuteNonQuery();
+            }
+        }
+    }
+
     public int Create(string username, string passwordHash)
     {
         using (var conn = Db.GetConnection())
